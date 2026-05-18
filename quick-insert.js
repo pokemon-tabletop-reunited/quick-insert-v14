@@ -8447,7 +8447,23 @@ function registerProseMirrorKeys() {
             keyCallback,
         ];
     }));
-    ProseMirror.defaultPlugins.QuickInsert = ProseMirror.keymap(keyMap);
+    const plugin = ProseMirror.keymap(keyMap);
+    // Save to avoid expect-ts-error, missing typings
+    const pmeditor = foundry.applications?.ux?.ProseMirrorEditor;
+    if (pmeditor?.buildDefaultPlugins) {
+        const originalBuild = pmeditor.buildDefaultPlugins;
+        pmeditor.buildDefaultPlugins = function () {
+            const defaultPlugins = originalBuild();
+            return {
+                ...defaultPlugins,
+                QuickInsert: plugin,
+            };
+        };
+    }
+    else {
+        // pre-v14 compatible implementation
+        ProseMirror.defaultPlugins.QuickInsert = plugin;
+    }
 }
 
 // Convert V2 config to V3 config
